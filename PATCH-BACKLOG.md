@@ -13,9 +13,9 @@ Ideas and patches for TinyWispr. **One item, one pull request.** An item moves u
 
 | # | Patch | Status |
 |---|---|---|
-| P1 | [The wave always stands left of the text cursor](#p1-the-wave-always-stands-left-of-the-text-cursor) | Next |
-| P2 | [Focus, hover, click and drop-down lists that feel premium](#p2-focus-hover-click-and-drop-down-lists) | Next |
-| P3 | [Less memory after a dictation](#p3-less-memory-after-a-dictation) | Next |
+| P1 | [The wave always stands left of the text cursor](#p1-the-wave-always-stands-left-of-the-text-cursor) | PR [#1](https://github.com/MeHashOnHold/tinywispr/pull/1) |
+| P2 | [Focus, hover, click and drop-down lists that feel premium](#p2-focus-hover-click-and-drop-down-lists) | PR [#2](https://github.com/MeHashOnHold/tinywispr/pull/2) |
+| P3 | [Less memory after a dictation](#p3-less-memory-after-a-dictation) | PR [#3](https://github.com/MeHashOnHold/tinywispr/pull/3) |
 | P4 | [An icon that stays visible everywhere](#p4-an-icon-that-stays-visible-everywhere) | Design |
 
 ### P1. The wave always stands left of the text cursor
@@ -70,6 +70,7 @@ Order of the steps: word fixes, addresses, global replacements, app rules, style
 ### Look
 | # | Idea | Status |
 |---|---|---|
+| F18 | **Mirror the live words for right-to-left languages**: wave on the right of the cursor, words to its left. | Later |
 | F14 | Pages for Writing, Agents and Sound, if enough of the above is built to fill them. | Design |
 
 ### Getting it
