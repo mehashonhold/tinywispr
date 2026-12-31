@@ -651,7 +651,7 @@ version = "0.1.0"
 
 [[package]]
 name = "tinywispr"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "embed-resource",
  "tinywispr-core",
@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "tinywispr-cli"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "tinywispr-core"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "flate2",
  "serde",
@@ -684,7 +684,7 @@ dependencies = [
 
 [[package]]
 name = "tinywispr-glass"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "accesskit",
  "accesskit_windows",

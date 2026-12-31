@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/MeHashOnHold/tinywispr/releases/latest"><b>Download</b></a> · <a href="#use">Use</a> · <a href="#speed">Speed</a> · <a href="#build">Build</a> · <a href="PATCH-BACKLOG.md">What comes next</a>
+<a href="https://github.com/MeHashOnHold/tinywispr/releases/latest"><b>Download</b></a> · <a href="#use">Use</a> · <a href="#speed">Speed</a> · <a href="#build">Build</a>
 </p>
 
 <p align="center"><img src="docs/dictation.webp" width="820" alt="Ctrl and Space are held, the words appear at the text cursor while speaking, and the finished text stays in the message box"></p>
@@ -116,14 +116,10 @@ Measured on a modest laptop (Intel i3-8145U, 2 cores, Windows 10):
 |---|---|
 | Processor use while idle | 0 % |
 | Private memory before the first dictation, window open or closed | 11 to 12 MB |
-| Installer | 42 MB |
+| Installer, including the English dictation model | 42 MB |
 | From letting go of the keys to the text appearing, for 3 seconds of speech (0.1, same engine) | 0.41 s |
 | Private memory for 30 seconds after a dictation, while the speech model waits for the next one | about 100 MB |
 | The same once the model is unloaded (0.2.2; later versions give more back) | about 31 MB, of which about 1 MB stays in RAM |
-
-## What comes next
-
-Planned patches and ideas are in the [patch backlog](PATCH-BACKLOG.md). One item, one pull request. Found a problem or have a wish? [Open an issue](https://github.com/MeHashOnHold/tinywispr/issues).
 
 ## Licence
 
@@ -134,4 +130,4 @@ TinyWispr is [GPL-3.0-only](LICENSE). It stands on:
 - The [Lexend Deca](https://github.com/googlefonts/lexend) font, SIL OFL 1.1.
 - The Rust libraries listed in [THIRD-PARTY.txt](app/THIRD-PARTY.txt).
 
-[Dictagram](https://github.com/Evilenor/Dictagram) solved similar problems earlier and was worth learning from. TinyWispr shares no code with it. It is not affiliated with Telegram or Wispr Flow.
+TinyWispr is not affiliated with Telegram or Wispr Flow.
