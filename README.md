@@ -117,8 +117,8 @@ Measured on a modest laptop (Intel i3-8145U, 2 cores, Windows 10):
 | Private memory before the first dictation, window open or closed | 11 to 12 MB |
 | Installer | 42 MB |
 | From letting go of the keys to the text appearing, for 3 seconds of speech (0.1, same engine) | 0.41 s |
-| Private memory for 5 minutes after a dictation, while the speech model waits for the next one | about 100 MB |
-| The same once the model is unloaded | about 31 MB, of which about 1 MB stays in RAM |
+| Private memory for 30 seconds after a dictation, while the speech model waits for the next one | about 100 MB |
+| The same once the model is unloaded (0.2.2; later versions give more back) | about 31 MB, of which about 1 MB stays in RAM |
 
 ## What comes next
 

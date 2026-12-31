@@ -26,9 +26,10 @@ use crate::wav::{self, SAMPLE_RATE};
 #[cfg(windows)]
 use crate::win::priority::PriorityBoost;
 
-/// Drop loaded models after 5 minutes of inactivity (overridable via `TINYWISPR_IDLE_UNLOAD_SECS`
-/// for automated memory-unload verification).
-const IDLE_UNLOAD_AFTER: Duration = Duration::from_secs(5 * 60);
+/// Drop loaded models this long after the last dictation (overridable via `TINYWISPR_IDLE_UNLOAD_SECS`
+/// for automated memory-unload verification). Short on purpose: loading takes about 0.3 s, which passes
+/// while the next dictation is being spoken, so its text comes just as fast (`examples/memory.rs`).
+const IDLE_UNLOAD_AFTER: Duration = Duration::from_secs(30);
 
 fn idle_unload_after() -> Duration {
     std::env::var("TINYWISPR_IDLE_UNLOAD_SECS")
@@ -494,8 +495,14 @@ impl Worker {
     fn run(&mut self) {
         while let Some(cmd) = self.next_idle_cmd() {
             match cmd {
-                Cmd::Begin(job) => self.handle_begin(job),
-                Cmd::Retry { job, file } => self.handle_retry(job, file),
+                Cmd::Begin(job) => {
+                    self.handle_begin(job);
+                    release_freed_memory();
+                }
+                Cmd::Retry { job, file } => {
+                    self.handle_retry(job, file);
+                    release_freed_memory();
+                }
                 Cmd::Unload => self.unload_all(),
                 Cmd::Quit => break,
                 // Late Audio / End / Abort for an already finished or aborted dictation.
@@ -1088,10 +1095,31 @@ fn preserve_failed_journal(
     }
 }
 
+/// Hand the memory that was freed back to Windows. The heap keeps it for later otherwise.
+#[cfg(windows)]
+fn release_freed_memory() {
+    use windows_sys::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
+    // HEAP_OPTIMIZE_RESOURCES_INFORMATION: version 1, no flags.
+    let info = [1u32, 0];
+    // SAFETY: no heap handle means every heap of the process; `info` has the size that is passed.
+    unsafe {
+        HeapSetInformation(
+            std::ptr::null_mut(),
+            HeapOptimizeResources,
+            info.as_ptr().cast(),
+            size_of_val(&info),
+        );
+    }
+}
+
+#[cfg(not(windows))]
+fn release_freed_memory() {}
+
 #[cfg(windows)]
 fn trim_working_set() {
     use windows_sys::Win32::System::ProcessStatus::EmptyWorkingSet;
     use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    release_freed_memory();
     unsafe {
         let _ = EmptyWorkingSet(GetCurrentProcess());
     }
