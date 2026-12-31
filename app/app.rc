@@ -1,0 +1,33 @@
+#pragma code_page(65001)
+
+// Their order counts: glass/src/shortcuts.rs picks one by its place.
+1 ICON "icons/icon.ico"
+2 ICON "icons/icon-on-dark.ico"
+
+// RT_MANIFEST
+1 24 "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS 0x40004
+FILETYPE 0x1
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904b0"
+        {
+            VALUE "CompanyName", "MeHashOnHold"
+            VALUE "FileDescription", "TinyWispr"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "InternalName", "tinywispr"
+            VALUE "OriginalFilename", "tinywispr.exe"
+            VALUE "ProductName", "TinyWispr"
+            VALUE "ProductVersion", VERSION_TEXT
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x409, 1200
+    }
+}

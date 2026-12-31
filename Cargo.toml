@@ -1,0 +1,22 @@
+[workspace]
+members = ["core", "app", "cli", "glass"]
+exclude = ["vendor"]
+resolver = "3"
+
+[workspace.package]
+version = "0.2.2"
+edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/MeHashOnHold/tinywispr"
+
+# Recognition is unusable without optimisation, also while developing.
+[profile.dev.package.tinyasr]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+# Not "abort": a fault inside the recognizer is caught and the recording is kept.
+panic = "unwind"

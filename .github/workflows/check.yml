@@ -1,0 +1,27 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: app/resources/models
+          key: models-${{ hashFiles('core/examples/fetch_included.rs', 'core/data/catalog.json') }}
+      - name: Included speech models
+        shell: bash
+        run: ls app/resources/models/en-ru-uk.tzf.gz || cargo run -p tinywispr-core --example fetch_included
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets
+      - run: cargo test --workspace --lib --bins

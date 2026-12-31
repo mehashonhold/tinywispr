@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8">
+<!-- Drawn to docs/banner.png:
+msedge --headless --screenshot=banner.png --window-size=1600,640 --default-background-color=00000000 banner.html -->
+<style>
+@font-face{font-family:Lexend;src:url(../glass/assets/LexendDeca.ttf);font-weight:100 900}
+*{margin:0;box-sizing:border-box}
+body{width:1600px;height:640px;font-family:Lexend;overflow:hidden}
+.b{position:absolute;inset:0;border-radius:44px;overflow:hidden;background:
+ radial-gradient(700px 520px at 12% 0%,#4a5a86 0,#313d5a00 70%),
+ radial-gradient(900px 620px at 92% 105%,#8a76a6 0,#73628a00 70%),
+ radial-gradient(700px 420px at 38% 110%,#1f5563 0,#1f556300 70%),#0f1b25}
+.w{position:absolute;inset:0;width:100%;height:100%}
+.scene{position:absolute;left:70px;top:60px;width:640px;height:520px;perspective:1500px}
+.i{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px;border-radius:69px;transform-style:preserve-3d}
+.i:before{content:"";position:absolute;inset:0;border-radius:inherit;transform:translateZ(-26px);background:var(--edge);box-shadow:0 60px 70px -10px #0009}
+.i .p{position:absolute;inset:0;border-radius:inherit;background:var(--plate);box-shadow:inset 0 2px 1px #ffffff55,inset 0 -3px 6px #0005,inset 0 0 0 1px #ffffff18}
+.i .p:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(155deg,#ffffff38 0,#ffffff0a 34%,#fff0 50%)}
+.i svg{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(22px);filter:drop-shadow(0 12px 9px #0007)}
+.a{transform:translate3d(-172px,18px,-190px) rotateY(34deg) rotateZ(-5deg)}
+.c{transform:translate3d(172px,18px,-190px) rotateY(-34deg) rotateZ(5deg)}
+.m{transform:translate3d(0,-6px,40px) rotateX(9deg) rotateY(-11deg)}
+.t{position:absolute;left:770px;top:182px;color:#fff}
+h1{font-size:118px;font-weight:600;letter-spacing:-4px;line-height:1}
+p{font-size:34px;font-weight:300;color:#dcd8ee;margin-top:26px;line-height:1.45}
+</style>
+<div class="b">
+<svg class="w" viewBox="0 0 1600 640" fill="none" stroke-linecap="round" id="w"></svg>
+<div class="scene">
+ <div class="i a" style="--plate:linear-gradient(160deg,#f7f6fb,#d9d6e6);--edge:#9d98b4"><div class="p"></div><svg viewBox="0 0 1024 1024" id="A"></svg></div>
+ <div class="i c" style="--plate:linear-gradient(160deg,#8d7ba6,#5d4e72);--edge:#3d3350"><div class="p"></div><svg viewBox="0 0 1024 1024" id="C"></svg></div>
+ <div class="i m" style="--plate:linear-gradient(160deg,#2b3832,#121815);--edge:#060908"><div class="p"></div><svg viewBox="0 0 1024 1024" id="M"></svg></div>
+</div>
+<div class="t"><h1>TinyWispr</h1><p>Hold a key, speak, let go.<br>Nothing leaves your PC.</p></div>
+</div>
+<script>
+const d="M204 318 C240 490 274 706 338 706 C408 706 414 412 482 412 C546 412 552 664 616 664 C666 664 676 548 712 520";
+function mark(id,x,y,dot){document.getElementById(id).innerHTML=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient></defs>
+<path d="${d}" fill="none" stroke="url(#g${id})" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${d}" transform="translate(-9,-14)" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="20" stroke-linecap="round"/><circle cx="828" cy="660" r="50" fill="${dot}"/>`}
+mark("A","#ff8250","#ea5a26","#183642");mark("C","#ffffff","#e2dcf3","#ff9a70");mark("M","#ffa27c","#f6713d","#f3f5f2");
+let s="";for(const [ph,k,col,o] of [[2.1,62,"#CBC5EA",.16],[.3,84,"#CBC5EA",.28],[1.2,40,"#8fa6d8",.22]]){let q="";for(let x=-10;x<=1610;x+=6){const t=x/1600;q+=(q?"L":"M")+x+" "+(520+Math.sin(t*13-ph)*k*Math.pow(1-t*.75,1))}s+=`<path d="${q}" stroke="${col}" stroke-opacity="${o}" stroke-width="5"/>`}
+document.getElementById("w").innerHTML=s;
+</script>
