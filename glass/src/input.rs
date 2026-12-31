@@ -372,13 +372,16 @@ impl Runtime {
                         return Ok(true);
                     }
                     self.view.input.hover = hover;
-                    unsafe {
-                        let _ = TrackMouseEvent(&mut TRACKMOUSEEVENT {
-                            cbSize: size_of::<TRACKMOUSEEVENT>() as _,
-                            dwFlags: TME_LEAVE,
-                            hwndTrack: self.h,
-                            ..Default::default()
-                        });
+                    // A gallery is moved by messages; the real pointer is somewhere else.
+                    if !self.opt.quiet {
+                        unsafe {
+                            let _ = TrackMouseEvent(&mut TRACKMOUSEEVENT {
+                                cbSize: size_of::<TRACKMOUSEEVENT>() as _,
+                                dwFlags: TME_LEAVE,
+                                hwndTrack: self.h,
+                                ..Default::default()
+                            });
+                        }
                     }
                 }
             }

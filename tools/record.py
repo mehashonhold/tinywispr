@@ -2,6 +2,7 @@
 
 python tools/record.py speak docs/dictation.webp      a dictation into a message box
 python tools/record.py tour docs/panel.webp           the panel going through its pages
+python tools/record.py touch docs/touch.webp          pointer and keys on the Settings page
 python tools/record.py pages docs/pages.png           photos of the pages, side by side
 
 It shows made-up data, takes no focus and covers a part of the screen for a few seconds.
@@ -187,7 +188,7 @@ def speak(out):
 
 def panel(args, theme, work, move=True):
     """Start the gallery, put a picture behind its window and hand both over."""
-    p = subprocess.Popen([EXE, "--theme", theme, "--scale", "200", "--seconds", "6"] + args)
+    p = subprocess.Popen([EXE, "--theme", theme, "--scale", "200", "--seconds", "6"][: 5 if "--seconds" in args else 7] + args)
     back = None
     try:
         end = time.time() + 4
@@ -225,6 +226,53 @@ def tour(out):
     panel(["--tour", "--anchor", f"{sw // 2},{sh - 1}"], "dark", work, move=False)
 
 
+def touch(out, theme="dark"):
+    """Settings: pass over the rows, flip a switch, open a list and choose from it."""
+    def work(p, back, box):
+        h = windows(p.pid)[0]
+        k = (box[2] - box[0]) / 364
+        post = lambda m, wp, x, y: u.PostMessageW(w.HWND(h), m, wp, (int(y * k) << 16) | int(x * k))
+
+        def at(y, wait=0.16, x=150):
+            post(0x200, 0, x, y)
+            pump(wait)
+
+        def click(y, wait, x=150):
+            post(0x200, 0, x, y)
+            post(0x201, 1, x, y)
+            pump(0.13)
+            post(0x202, 0, x, y)
+            pump(wait)
+
+        def key(n, wait):
+            u.PostMessageW(w.HWND(h), 0x100, n, 0)
+            pump(wait)
+
+        rec, path = film(back.box, 8.6, 60)
+        pump(1.0)
+        for y in (65, 105, 145, 185):
+            at(y, 0.17)
+        click(225, 0.6)
+        click(225, 0.7)
+        at(265, 0.35)
+        click(265, 0.95)
+        at(225, 0.35, 250)
+        at(156, 0.35, 250)
+        click(190, 0.9, 250)
+        click(305, 0.9)
+        key(40, 0.3)
+        key(40, 0.5)
+        key(27, 0.6)
+        while rec.poll() is None:
+            pump(0.05)
+        if back.covered(p.pid):
+            raise SystemExit("Another window is in the way")
+        pack(path, out, 0.7, 480, 30, 80)
+        print("film", path)
+
+    panel(["--page", "settings", "--seconds", "14"], theme, work)
+
+
 def pages(out):
     shots = []
     for page, theme in (("history", "dark"), ("words", "light"), ("settings", "dark"), ("languages", "light")):
@@ -255,4 +303,4 @@ def pages(out):
     sheet.resize((W * 6 // 10, sheet.height * 6 // 10), Image.LANCZOS).save(out, optimize=True)
 
 
-{"speak": speak, "tour": tour, "pages": pages}[sys.argv[1]](sys.argv[2])
+{"speak": speak, "tour": tour, "touch": touch, "pages": pages}[sys.argv[1]](*sys.argv[2:])

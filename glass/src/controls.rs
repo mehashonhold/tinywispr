@@ -1,4 +1,4 @@
-use crate::{draw::*, model::Page, panel::*, tab};
+use crate::{draw::*, model::Page, panel::*, pill::Spot, tab};
 use windows::core::Result;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
@@ -84,7 +84,19 @@ pub struct Scene {
     pub end: f32,
     pub max: f32,
     pub scroll: f32,
+    /// Where the items of an open drop-down list start; 0 without one. It opens upwards if `up`.
+    pub menu: usize,
+    pub up: bool,
 }
+/// The scene is drawn in three pictures, which move separately.
+#[derive(PartialEq, Clone, Copy)]
+pub enum Part {
+    Page,
+    Nav,
+    Menu,
+}
+/// How far a switch has moved, from 0 (off) to 1 (on), while it is on its way.
+pub type Flips = [(Action, f32)];
 #[derive(Default, PartialEq, Clone, Copy)]
 pub struct Interaction {
     pub hover: Option<Action>,
@@ -179,28 +191,134 @@ impl Scene {
             size,
         )
     }
-    pub fn paint(&self, d: &Canvas, p: Palette, i: Interaction, nav: bool) -> Result<()> {
-        for w in &self.items {
-            if matches!(w.kind, Kind::Tab(_)) != nav {
+    pub fn part(&self, part: Part) -> impl Iterator<Item = &Widget> {
+        self.items
+            .iter()
+            .enumerate()
+            .filter(move |(i, w)| {
+                part == if matches!(w.kind, Kind::Tab(_)) {
+                    Part::Nav
+                } else if self.menu > 0 && *i >= self.menu {
+                    Part::Menu
+                } else {
+                    Part::Page
+                }
+            })
+            .map(|(_, w)| w)
+    }
+    /// The open drop-down list.
+    pub fn list(&self) -> Option<Rect> {
+        self.part(Part::Menu).next().map(|w| w.r)
+    }
+    pub fn paint(
+        &self,
+        d: &Canvas,
+        p: Palette,
+        i: Interaction,
+        part: Part,
+        flips: &Flips,
+    ) -> Result<()> {
+        let at = self.list().filter(|_| part == Part::Menu);
+        for w in self.part(part) {
+            if let Some(at) = at {
+                // The list is a picture of its own, with its own corner; its ground is drawn by Windows.
+                if w.kind != Kind::Dropdown {
+                    let mut w = w.clone();
+                    w.r = w.r.moved(-at.0, -at.1);
+                    w.paint(d, p, i, flips)?;
+                }
                 continue;
             }
             if w.list {
                 d.clip(Rect(0., self.start, W, self.end - self.start))
             }
-            let result = w.paint(d, p, i);
+            let result = w.paint(d, p, i, flips);
             if w.list {
                 d.pop()
             }
             result?;
         }
-        if !nav && self.max > 0. {
+        if part == Part::Page && self.max > 0. {
             d.fill(self.thumb(), 1.5, alpha(p.ink, 95))
         }
         Ok(())
     }
+    /// The part of an option that shows inside its scrolling list.
+    fn seen(&self, w: &Widget, r: Rect) -> Option<Rect> {
+        if !w.list {
+            return Some(r);
+        }
+        let (from, to) = (r.1.max(self.start), (r.1 + r.3).min(self.end));
+        (to - from > 4.).then_some(Rect(r.0, from, r.2, to - from))
+    }
+    fn target(&self, a: Option<Action>) -> Option<&Widget> {
+        a?;
+        self.items
+            .iter()
+            .rev()
+            .find(|w| w.action == a && !w.disabled)
+    }
+    /// The highlight under the pointer. It lies over the option.
+    pub fn hovered(&self, i: Interaction, p: Palette) -> Option<Spot> {
+        let w = self.target(i.hover)?;
+        if matches!(w.kind, Kind::Dropdown | Kind::Tab(true)) {
+            return None;
+        }
+        let down = i.pressed == i.hover;
+        let r = self.seen(w, w.highlight())?;
+        Some(Spot {
+            r: if down { r.inset(1.8) } else { r },
+            color: match (p.light, down) {
+                (false, false) => 0x1cffffff,
+                (false, true) => 0x3affffff,
+                (true, false) => 0x1a313d5a,
+                (true, true) => 0x38313d5a,
+            },
+            radius: w.radius(),
+        })
+    }
+    /// The highlight of the chosen option, and whether it is in the drop-down list. It lies under the option.
+    pub fn focused(&self, i: Interaction, p: Palette) -> Option<(Spot, bool)> {
+        let w = self.target(i.focus)?;
+        let r = self.seen(w, w.highlight())?;
+        let (r, color) = match w.kind {
+            Kind::Edit | Kind::Dropdown => return None,
+            // These are filled themselves: a strong rim around them.
+            Kind::Button | Kind::Tab(true) => (r.inset(-2.5), p.front),
+            Kind::Tab(false) => (r, alpha(LAV, 130)),
+            _ => (r, LAV),
+        };
+        let listed = self.part(Part::Menu).any(|x| x.action == i.focus);
+        Some((
+            Spot {
+                r,
+                color,
+                radius: w.radius() + if color == p.front { 2.5 } else { 0. },
+            },
+            listed,
+        ))
+    }
 }
 impl Widget {
-    fn paint(&self, d: &Canvas, p: Palette, i: Interaction) -> Result<()> {
+    fn radius(&self) -> f32 {
+        if matches!(self.kind, Kind::Tab(_)) {
+            12.
+        } else if matches!(self.kind, Kind::Button | Kind::Edit) {
+            7.
+        } else {
+            9.
+        }
+    }
+    fn highlight(&self) -> Rect {
+        use Kind::*;
+        let r = self.r;
+        if matches!(self.kind, Entry | Keys | Value | Switch(_) | Text) {
+            Rect(r.0 - 7., r.1 + 1., r.2 + 14., r.3 - 2.)
+        } else {
+            r
+        }
+    }
+    fn paint(&self, d: &Canvas, p: Palette, i: Interaction, flips: &Flips) -> Result<()> {
         use Align::*;
         use Kind::*;
         let mut r = self.r;
@@ -210,7 +328,18 @@ impl Widget {
         }
         let on = matches!(self.kind, Tab(true));
         let hot = self.kind != Dropdown && a.is_some() && a == i.hover && !self.disabled;
-        let down = hot && i.pressed == a;
+        // White on the lavender of the chosen option, in both themes.
+        let chosen = a.is_some() && a == i.focus && !matches!(self.kind, Button | Edit | Tab(_));
+        let p = if chosen {
+            Palette {
+                ink: WHITE,
+                muted: 0xffe4dff2,
+                error: WHITE,
+                ..p
+            }
+        } else {
+            p
+        };
         let t = &self.name;
         let val = &self.value;
         let c = if self.disabled {
@@ -221,23 +350,8 @@ impl Widget {
         if self.kind == Button {
             d.fill(r, 7., if self.disabled { alpha(LAV, 110) } else { LAV })
         }
-        let highlight = if matches!(self.kind, Entry | Keys | Value | Switch(_) | Text) {
-            Rect(r.0 - 6., r.1 + 1., r.2 + 12., r.3 - 2.)
-        } else {
-            r
-        };
-        if hot && !on {
-            d.fill(
-                highlight,
-                if matches!(self.kind, Tab(_)) { 12. } else { 7. },
-                if down { alpha(p.ink, 50) } else { p.hover },
-            )
-        }
         match self.kind {
-            Dropdown => {
-                d.fill(r, 10., if p.light { 0xffe0dcee } else { 0xff233d4d });
-                d.outline(r.inset(0.5), 10., p.line, 1.);
-            }
+            Dropdown => {}
             Wave => d.wave(r, p, 1.4, 1.)?,
             Section => d.text(r, t, 13., true, c, Start)?,
             Title => d.text(r, t, 18., true, c, Start)?,
@@ -282,16 +396,18 @@ impl Widget {
                     let x = r.0 + r.2 - 34.;
                     let y = r.1 + (r.3 - 20.) / 2.;
                     let track = Rect(x, y, 34., 20.);
-                    if on {
-                        d.fill(track, 10., LAV)
-                    } else {
-                        d.outline(track.inset(0.5), 10., p.muted, 1.)
-                    }
-                    d.fill(
-                        Rect(x + if on { 17. } else { 3. }, y + 3., 14., 14.),
-                        7.,
-                        if on { WHITE } else { c },
-                    );
+                    let f = flips
+                        .iter()
+                        .find(|x| Some(x.0) == a)
+                        .map_or(if on { 1. } else { 0. }, |x| x.1);
+                    let part = |n: u32, f: f32| alpha(n, ((n >> 24) as f32 * f) as u8);
+                    d.fill(track, 10., part(if chosen { 0x70ffffff } else { LAV }, f));
+                    d.outline(track.inset(0.5), 10., part(p.muted, 1. - f), 1.);
+                    // The knob stretches a little on its way.
+                    let wide = 14. + 5. * (f * (1. - f) * 4.);
+                    let knob = Rect(x + 3. + (14. - (wide - 14.)) * f, y + 3., wide, 14.);
+                    d.fill(knob, 7., part(c, 1. - f));
+                    d.fill(knob, 7., part(WHITE, f));
                 } else {
                     d.text(
                         Rect(r.0 + r.2 - 164., r.1, 164., r.3),
@@ -343,8 +459,8 @@ impl Widget {
                 )?;
             }
         }
-        if a.is_some() && a == i.focus {
-            d.outline(highlight.inset(1.), 7., p.front, 1.5)
+        if self.kind == Edit && a.is_some() && a == i.focus {
+            d.outline(r.inset(1.), 7., p.front, 2.)
         }
         Ok(())
     }

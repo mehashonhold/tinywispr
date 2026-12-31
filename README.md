@@ -27,7 +27,7 @@
 ## Look
 
 <table><tr>
-<td width="38%"><img src="docs/panel.webp" alt="The small panel grows into History, Words, Settings and Languages"></td>
+<td width="34%"><img src="docs/panel.webp" alt="The small panel grows into History, Words, Settings and Languages"></td>
 <td>
 
 **A small panel that grows.** Click the tray icon: your last dictation is there to copy. History, Words and Settings open out of the same piece of glass.
@@ -36,7 +36,8 @@
 
 **Light and dark**, or whatever Windows is set to.
 
-</td></tr></table>
+</td>
+<td width="34%"><img src="docs/touch.webp" alt="The highlight glides between the settings, a switch slides, a list grows out of its row"></td></tr></table>
 
 <p align="center"><img src="docs/pages.png" alt="The History, Words, Settings and Languages pages in dark and light"></p>
 
