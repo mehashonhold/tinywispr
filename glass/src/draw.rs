@@ -98,6 +98,12 @@ impl Rect {
     pub fn inset(self, d: f32) -> Self {
         Self(self.0 + d, self.1 + d, self.2 - 2. * d, self.3 - 2. * d)
     }
+    pub fn overlaps(self, o: Self) -> bool {
+        self.0 < o.0 + o.2 && o.0 < self.0 + self.2 && self.1 < o.1 + o.3 && o.1 < self.1 + self.3
+    }
+    pub fn moved(self, x: f32, y: f32) -> Self {
+        Self(self.0 + x, self.1 + y, self.2, self.3)
+    }
     pub fn d2(self) -> D2D_RECT_F {
         D2D_RECT_F {
             left: self.0,

@@ -572,6 +572,8 @@ impl View {
             for item in &mut u.items {
                 item.action = None;
             }
+            u.menu = u.items.len();
+            u.up = y < row_y;
             u.button(
                 Rect(x, y, 348. - x, height),
                 Kind::Dropdown,

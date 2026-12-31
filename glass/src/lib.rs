@@ -10,6 +10,7 @@ mod front;
 mod input;
 pub mod model;
 mod panel;
+mod pill;
 pub mod placement;
 mod recover;
 mod shortcuts;
@@ -287,6 +288,9 @@ impl Runtime {
         let v = &self.view;
         if let Some(panel) = &mut self.panel {
             panel.update(&self.g, v.page, animate, &self.scene, v.input)?;
+            if panel.moving() {
+                unsafe { SetTimer(Some(self.h), 7, 15, None) };
+            }
         }
         if let Some(batch) = batch {
             batch.End()?;
