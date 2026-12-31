@@ -9,8 +9,8 @@ pub struct Caret {
     pub line: PhysRect,
     pub window: PhysRect,
     pub rgb: u32,
-    /// Empty pixels to the left of the cursor, where the moving line can go.
-    pub clear: i32,
+    /// How far left of the cursor there is text, in pixels. The moving line goes over it.
+    pub before: i32,
     /// The colour behind is one even colour, apart from text.
     pub even: bool,
 }
@@ -136,13 +136,13 @@ fn find(fg: HWND, com: bool) -> Option<Caret> {
             line,
             window: phys(rect),
             rgb,
-            clear: shot.clear(at),
+            before: shot.before(at, rgb),
             even: count * 2 > all,
         })
     }
 }
-/// How far left of the text cursor to look for an empty place, in pixels.
-const LOOK_LEFT: i32 = 130;
+/// How far left of the text cursor to look for text, in pixels.
+const LOOK_LEFT: i32 = 150;
 /// The commonest colour in a part of the screen, which is the one behind any text there.
 pub fn sample(r: PhysRect) -> Option<u32> {
     commonest(shot(r)?.pixels).map(|(rgb, _)| rgb)
@@ -161,21 +161,19 @@ impl Shot {
             .copied()
             .collect()
     }
-    /// How many pixels left of `at` hold no text. A column of one colour is empty, and so is the edge
-    /// of a text box. A few mixed columns are allowed for its round corner.
-    fn clear(&self, at: i32) -> i32 {
-        let mut mixed = 0;
+    /// How far text reaches to the left of `at`, up to the edge of its box: a straight line of another colour.
+    fn before(&self, at: i32, rgb: u32) -> i32 {
+        let mut far = 0;
         // The cursor itself can be a few pixels wide.
         for x in (0..at - 3).rev() {
             let column = self.part(x, x + 1);
             if column.iter().any(|p| p != &column[0]) {
-                mixed += 1;
-                if mixed > 4 {
-                    return at - x - 1;
-                }
+                far = at - x;
+            } else if column[0] != rgb {
+                break;
             }
         }
-        at.max(0)
+        far
     }
 }
 /// One copy of a part of the screen: each separate `GetPixel` waits for the next screen refresh, about 16 ms.
@@ -285,7 +283,7 @@ mod tests {
             },
             window: work,
             rgb: 0,
-            clear: 0,
+            before: 0,
             even: true,
         };
         assert_eq!(position(Some(c), work, 1., 300, 28, 0), (-400, 96));
@@ -295,20 +293,20 @@ mod tests {
         assert_eq!(position(None, work, 1., 300, 28, 0), (-950, 848));
     }
     #[test]
-    fn empty_place_left_of_the_cursor() {
+    fn text_left_of_the_cursor() {
         let (w, h) = (60, 4);
         let mut shot = Shot {
             w,
             h,
             pixels: vec![7; (w * h) as usize],
         };
-        assert_eq!(shot.clear(50), 50);
-        // The straight edge of a text box.
-        (0..h).for_each(|y| shot.pixels[(y * w + 30) as usize] = 9);
-        assert_eq!(shot.clear(50), 50);
+        assert_eq!(shot.before(50, 7), 0);
         // Letters.
-        (10..20).for_each(|x| shot.pixels[(w + x) as usize] = 9);
-        assert_eq!(shot.clear(50), 34);
-        assert_eq!(shot.clear(2), 2);
+        (20..40).for_each(|x| shot.pixels[(w + x) as usize] = 9);
+        assert_eq!(shot.before(50, 7), 30);
+        // The straight edge of a text box: what is outside does not count.
+        (0..h).for_each(|y| shot.pixels[(y * w + 30) as usize] = 9);
+        assert_eq!(shot.before(50, 7), 19);
+        assert_eq!(shot.before(2, 7), 0);
     }
 }
