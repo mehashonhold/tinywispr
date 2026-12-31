@@ -19,6 +19,8 @@ const RETRY_EVERY: u32 = 400;
 const WAVE: f32 = 44.;
 const WAVE_X: f32 = 4.;
 const TEXT: f32 = WAVE_X + WAVE + 8.;
+/// The text cursor stands between the two, this far before the words.
+const GAP: f32 = 3.5;
 const TALL: f32 = 28.;
 /// The longest box. After that the words slide under the moving line and fade away there.
 const LONGEST: f32 = 340.;
@@ -245,9 +247,11 @@ impl Caption {
             let rtl = rtl(&t);
             let l = layout(&g.dw, &t, SIZE, false, 100000., TALL)?;
             let tw = width(&l)?.ceil();
-            // The line stands left of the cursor and the words start at it, if the place there is empty.
+            // The text cursor divides the two: the line on its left, the words on its right. Only at the very
+            // edge of the screen, and for right-to-left text, does everything start at the cursor.
+            let before = ((TEXT - GAP) * s).round() as i32;
             let lead = match self.caret {
-                Some(c) if !rtl && c.clear >= (TEXT * s) as i32 => (TEXT * s) as i32 - 3,
+                Some(c) if !rtl && c.line.left - before >= self.work.left => before,
                 _ => -4,
             };
             let room = self.caret.map_or(self.work.width(), |c| {
@@ -258,11 +262,11 @@ impl Caption {
                     c.window.width()
                 }
             });
-            let (before, after) = if message { (10., 10.) } else { (TEXT, 8.) };
+            let (start, after) = if message { (10., 10.) } else { (TEXT, 8.) };
             let inset = if t.is_empty() {
                 WAVE + 2. * WAVE_X
             } else {
-                before + after
+                start + after
             };
             let most = if message { 444. } else { LONGEST };
             let w = (tw + inset).min(most).min(room as f32 / s).max(inset);
@@ -299,30 +303,44 @@ impl Caption {
                     Ok(())
                 })?;
             }
-            // Text that is already there, such as "Ask anything", would show through the words. Cover only
-            // that line under the words, in exactly its own background: nothing of a box is visible.
-            if self.caret.is_some_and(|c| c.even) && !solid && (lead < 0 || !t.is_empty()) {
-                let from = if lead < 0 { 0. } else { TEXT };
+            // Text that is already there would show through. Cover only its line, only under the words and the
+            // moving line, in exactly its own background: nothing of a box is visible.
+            if let Some(caret) = self.caret.filter(|c| c.even && !solid) {
                 g.layer(&root, w, TALL, s)?.draw(|d| {
-                    let stops = [255, 0].map(|a| D2D1_GRADIENT_STOP {
-                        position: if a == 0 { 1. } else { 0. },
-                        color: rgba(alpha(behind, a)),
-                    });
-                    let dc: ID2D1RenderTarget = d.dc.cast()?;
-                    let stops = dc.CreateGradientStopCollection(
-                        &stops,
-                        D2D1_GAMMA_2_2,
-                        D2D1_EXTEND_MODE_CLAMP,
-                    )?;
-                    let brush = dc.CreateLinearGradientBrush(
-                        &D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES {
-                            startPoint: v(w - 7., 0.),
-                            endPoint: v(w, 0.),
-                        },
-                        None,
-                        &stops,
-                    )?;
-                    d.dc.FillRectangle(&Rect(from, 3., w - from, TALL - 6.).d2(), &brush);
+                    let cover = |from: f32, to: f32, soft: f32, edge: f32| -> Result<()> {
+                        let stops = [(0., 0), (1., 255)].map(|(position, a)| D2D1_GRADIENT_STOP {
+                            position,
+                            color: rgba(alpha(behind, a)),
+                        });
+                        let dc: ID2D1RenderTarget = d.dc.cast()?;
+                        let stops = dc.CreateGradientStopCollection(
+                            &stops,
+                            D2D1_GAMMA_2_2,
+                            D2D1_EXTEND_MODE_CLAMP,
+                        )?;
+                        let brush = dc.CreateLinearGradientBrush(
+                            &D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES {
+                                startPoint: v(edge, 0.),
+                                endPoint: v(edge + soft, 0.),
+                            },
+                            None,
+                            &stops,
+                        )?;
+                        d.dc.FillRectangle(&Rect(from, 3., to - from, TALL - 6.).d2(), &brush);
+                        Ok(())
+                    };
+                    if lead < 0 {
+                        return cover(0., w, -7., w);
+                    }
+                    if caret.before > 0 {
+                        // The words before the cursor fade out towards the line instead of being cut.
+                        let to = TEXT - GAP - 1.5;
+                        let from = (TEXT - GAP - caret.before as f32 / s - 1.).max(0.);
+                        cover(from, to, 9., from)?;
+                    }
+                    if !t.is_empty() {
+                        cover(TEXT, w, -7., w)?;
+                    }
                     Ok(())
                 })?;
             }
@@ -332,7 +350,7 @@ impl Caption {
             } else {
                 let room = w - inset;
                 let layer = g.layer(&root, room + 2. * EDGE, TALL, s)?;
-                let x = if rtl { after } else { before };
+                let x = if rtl { after } else { start };
                 layer.visual.SetOffset(xyz(((x - EDGE) * s).round(), 0.))?;
                 let tail = if message {
                     0
@@ -526,7 +544,7 @@ impl Runtime {
                     } else {
                         0x26282d
                     },
-                    clear: 200,
+                    before: 200,
                     even: true,
                 })
             } else if rect.is_some() {
