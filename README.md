@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/banner.png" width="100%" alt="TinyWispr. Hold a key, speak, let go. Nothing leaves your PC."></p>
 
 <h1 align="center">TinyWispr</h1>
-<p align="center"><b>Private voice typing for Windows.</b><br>Hold a key, speak, let go: the words appear where you were typing.</p>
+<p align="center"><b>Private voice typing for Windows.</b><br>Hold a key and speak. When you let go, the words appear where you were typing.</p>
 
 <p align="center">
 <a href="https://github.com/MeHashOnHold/tinywispr/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/MeHashOnHold/tinywispr?style=flat-square&color=73628A&label=release"></a>
@@ -14,63 +14,84 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/MeHashOnHold/tinywispr/releases/latest"><b>Download</b></a> · <a href="#use">Use</a> · <a href="#speed">Speed</a> · <a href="#build">Build</a>
+<a href="https://github.com/MeHashOnHold/tinywispr/releases/latest"><b>Download</b></a> · <a href="#install">Install</a> · <a href="#use">Use</a> · <a href="#speed">Speed</a> · <a href="#build">Build</a>
 </p>
 
 <p align="center"><img src="docs/dictation.webp" width="820" alt="Ctrl and Space are held, the words appear at the text cursor while speaking, and the finished text stays in the message box"></p>
 
-- **Offline.** Speech is recognised on your PC by Telegram's [TinyASR](https://github.com/dkaraush/tinyasr). No account, no tracking. The network is used only when you download a language.
-- **Works in the box you are typing in**, in nearly any app. Your clipboard is put back afterwards. It never presses Enter for you.
-- **Never loses your words.** If the text cannot be pasted it waits on the clipboard. If recognition fails, or the PC goes down while you speak, the recording is in History to try again.
-- **Small.** English is included. 72 more languages, about 30 to 40 MB each, can be added in the app.
+TinyWispr recognises speech on your own PC with Telegram's [TinyASR](https://github.com/dkaraush/tinyasr) engine. It has no account and no tracking, and it goes online only when you download a language.
 
-## Look
+- It types into nearly any app and puts your clipboard back afterwards. It never presses Enter for you.
+- If it cannot paste the text, it leaves the text on the clipboard. If recognition fails or the PC goes down while you speak, you can try the recording again from History.
+- The installer is 42 MB and includes English. You can add 72 more languages in the app, at 30 to 40 MB each.
 
-<table><tr>
-<td width="34%"><img src="docs/panel.webp" alt="The small panel grows into History, Words, Settings and Languages"></td>
-<td>
+## Install
 
-**A small panel that grows.** Click the tray icon: your last dictation is there to copy. History, Words and Settings open out of the same piece of glass.
+You need 64-bit Windows 10 or 11.
 
-**Drawn by Windows itself.** No browser inside: a 5 MB program that uses no processor time while it waits.
+1. Download `TinyWispr_<version>_x64-setup.exe` from [Releases](https://github.com/MeHashOnHold/tinywispr/releases/latest).
+2. Run it. It does not ask for administrator rights.
+3. The installer is not signed yet, so Windows may warn you. Choose *More info*, then *Run anyway*.
 
-**Light and dark**, or whatever Windows is set to.
-
-</td>
-<td width="34%"><img src="docs/touch.webp" alt="The highlight glides between the settings, a switch slides, a list grows out of its row"></td></tr></table>
-
-<p align="center"><img src="docs/pages.png" alt="The History, Words, Settings and Languages pages in dark and light"></p>
+TinyWispr keeps your settings, history, recordings and languages in `%LOCALAPPDATA%\io.github.mehashonhold.tinywispr`. The uninstaller asks whether to delete them.
 
 ## Use
 
 | | |
 |---|---|
 | Hold **Ctrl + Space** | Speak, then let go |
-| Tap **Ctrl + Space** | Hands-free. Tap again to finish |
+| Tap **Ctrl + Space** | Speak hands-free, then tap again to finish |
 | **Esc** | Cancel |
-| Click the tray icon | History, languages, words, settings |
+| Click the tray icon | Open your last dictation, history, words and settings |
 
-While you speak, your words appear at the text cursor, or at the bottom of the screen where Windows does not say where the cursor is. Settings can switch that off, which leaves a small wave and saves battery.
+Your words appear at the text cursor while you speak. If Windows does not report where the cursor is, they appear at the bottom of the screen. You can turn the live words off in Settings to save battery, and only a small wave stays.
 
-**Languages.** Switch on the ones you speak and TinyWispr picks the right one each time. Use one language per dictation; mixing two inside a sentence does not work well.
+**Languages.** Switch on the ones you speak, and TinyWispr picks the right one for each dictation. Keep to one language at a time, because it does not handle two in one sentence well.
 
-**Words.** Add names it should know, and fixes for what it keeps mishearing.
+**Words.** Add the names it should know. You can also add fixes for what it keeps mishearing, so that "Jemini" becomes "Gemini".
 
-**History** is kept until you delete it. Settings can delete dictations after 7 or 10 days.
+**History.** TinyWispr keeps your dictations until you delete them, or deletes them after 7 or 10 days if you prefer. It also keeps your last 10 recordings so you can try them again. Settings can change that to 50 or none.
 
-**Nothing happens when you press the shortcut?** Another app may be using it (other dictation apps like Ctrl + Space too). TinyWispr's panel then says so. Close that app, or pick another shortcut in Settings.
+### If something does not work
 
-**Apps running as administrator** do not accept keys from normal apps. The text is copied instead: press Ctrl + V.
+- **The shortcut does nothing.** Another app may be using it, and other dictation apps often use Ctrl + Space too. TinyWispr's panel tells you when this happens. Close the other app or pick another shortcut in Settings.
+- **The text does not appear in an app that runs as administrator.** Windows blocks keys sent from normal apps there. TinyWispr copies the text instead, so press Ctrl + V.
 
-## Install
+## The panel
 
-Windows 10 or 11, 64-bit. Get `TinyWispr_<version>_x64-setup.exe` from [Releases](https://github.com/MeHashOnHold/tinywispr/releases/latest) and run it; it needs no administrator rights. The installer is not signed yet, so Windows may warn about it: choose *More info*, then *Run anyway*.
+<table><tr>
+<td width="34%"><img src="docs/panel.webp" alt="The small panel grows into History, Words, Settings and Languages"></td>
+<td>
 
-Settings, history, recordings and languages are in `%LOCALAPPDATA%\io.github.mehashonhold.tinywispr`. The uninstaller asks whether to delete them. By default the last 10 recordings are kept, so that they can be tried again; Settings can change that to 50 or none.
+Click the tray icon to see your last dictation and copy it. The same panel grows when you open History, Words or Settings.
+
+Windows draws the panel itself, with no browser inside. The program is 5 MB.
+
+It can be light or dark, or follow Windows.
+
+</td>
+<td width="34%"><img src="docs/touch.webp" alt="The highlight glides between the settings, a switch slides, a list grows out of its row"></td></tr></table>
+
+<p align="center"><img src="docs/pages.png" alt="The History, Words, Settings and Languages pages in dark and light"></p>
+
+## Speed
+
+Measured on a laptop with an Intel i3-8145U, 2 cores and Windows 10.
+
+| | |
+|---|---|
+| Processor use while idle | 0 % |
+| Wait for the text after 3 seconds of speech | 0.41 s, measured in version 0.1 with the same engine |
+| Installer, including the English dictation model | 42 MB |
+| Private memory before the first dictation | 11 to 12 MB |
+| Private memory for 30 seconds after a dictation, while the speech model stays loaded | about 100 MB |
+| Private memory after the model unloads | about 17 MB, of which about 4 MB stays in RAM |
+
+When you dictate again later, the model loads while you are already speaking.
 
 ## Command line
 
-`tinywispr-cli.exe`, in `%LOCALAPPDATA%\TinyWispr`, reads the history and edits the words, whether or not the app runs:
+`tinywispr-cli.exe` reads your history and edits your words, even when the app is closed. The installer puts it in `%LOCALAPPDATA%\TinyWispr`.
 
 ```
 tinywispr-cli history [--since 7d|24h|2026-12-31] [--limit N] [--json]
@@ -79,11 +100,11 @@ tinywispr-cli words add "Gemini" [--heard "Jemini" --heard "Jamini"]
 tinywispr-cli words remove "Gemini"
 ```
 
-The `skill` folder beside it teaches an AI agent to find misheard words in your history and add them.
+The `skill` folder beside it teaches an AI agent to find misheard words in your history and add them. Copy `skill\tinywispr` into your agent's skills folder, for example `%USERPROFILE%\.claude\skills`.
 
 ## Build
 
-Needs [Rust](https://rustup.rs) with the MSVC toolchain, and [NSIS](https://nsis.sourceforge.io) 3 for the installer.
+You need [Rust](https://rustup.rs) with the MSVC toolchain. The installer also needs [NSIS](https://nsis.sourceforge.io) 3.
 
 ```powershell
 cargo run -p tinywispr-core --example fetch_included   # once: the bundled models, 40 MB, checked by SHA-256
@@ -92,42 +113,31 @@ cargo test --workspace                                 # opens a small test wind
 powershell -ExecutionPolicy Bypass -File app\package.ps1   # the installer
 ```
 
-Tests that press keys or use the clipboard are ignored by default. To run them, leave the PC alone and close other dictation apps:
+`cargo test` skips the tests that press keys or use the clipboard. To run them, close other dictation apps and leave the PC alone until they finish.
 
 ```powershell
 cargo test -p tinywispr-core --test win_keys --test win_paste -- --ignored --test-threads=1
 cargo run -p tinywispr --example e2e_verify            # the whole app, dictating a recording into Notepad
 ```
 
-| Folder | |
+| Folder | What is in it |
 |---|---|
-| `core/` | Dictation logic, recognition, history, languages, and the keyboard, microphone and paste code |
-| `app/` | The app: start-up, the thread that connects everything, and the installer |
-| `glass/` | The panel, live words and tray icon, drawn by Windows itself (no web view) |
+| `core/` | Dictation, recognition, history and languages, plus the keyboard, microphone and paste code |
+| `app/` | Start-up, the thread that connects the parts, and the installer |
+| `glass/` | The panel, live words and tray icon |
 | `cli/` | `tinywispr-cli` |
 | `vendor/tinyasr/` | The recognition engine, with [one small change](vendor/tinyasr/PATCHES.md) |
-| `tools/` | Photographs and films the window for tests and for this page |
+| `tools/` | Scripts that photograph and film the window for tests and this page |
 
-## Speed
-
-Measured on a modest laptop (Intel i3-8145U, 2 cores, Windows 10):
-
-| | |
-|---|---|
-| Processor use while idle | 0 % |
-| Private memory before the first dictation, window open or closed | 11 to 12 MB |
-| Installer, including the English dictation model | 42 MB |
-| From letting go of the keys to the text appearing, for 3 seconds of speech (0.1, same engine) | 0.41 s |
-| Private memory for 30 seconds after a dictation, while the speech model waits for the next one | about 100 MB |
-| The same once the model is unloaded (0.2.2; later versions give more back) | about 31 MB, of which about 1 MB stays in RAM |
+Found a problem or have an idea? [Open an issue](https://github.com/MeHashOnHold/tinywispr/issues).
 
 ## Licence
 
-TinyWispr is [GPL-3.0-only](LICENSE). It stands on:
+TinyWispr is [GPL-3.0-only](LICENSE). It uses:
 
-- [TinyASR](https://github.com/dkaraush/tinyasr) by Telegram: the engine and all speech models, Apache-2.0. Trained primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3), CC BY 3.0.
-- [Silero VAD](https://github.com/snakers4/silero-vad): finding speech in the sound, MIT.
-- The [Lexend Deca](https://github.com/googlefonts/lexend) font, SIL OFL 1.1.
+- [TinyASR](https://github.com/dkaraush/tinyasr) by Telegram for the engine and all speech models, under Apache-2.0. Telegram trained the models primarily on [YODAS v3](https://huggingface.co/datasets/espnet/yodas3), CC BY 3.0.
+- [Silero VAD](https://github.com/snakers4/silero-vad) to find speech in the sound, under MIT.
+- The [Lexend Deca](https://github.com/googlefonts/lexend) font, under SIL OFL 1.1.
 - The Rust libraries listed in [THIRD-PARTY.txt](app/THIRD-PARTY.txt).
 
 TinyWispr is not affiliated with Telegram or Wispr Flow.
